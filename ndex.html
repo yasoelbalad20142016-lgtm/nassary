@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الشهيد العميد محمد جمال نصاري — فصل 1/1 (الحديثة)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background: #070d1a; color: #f3f7ff; min-height: 100vh; padding-bottom: 78px; }
+    .wrap { max-width: 940px; margin: auto; padding: 14px; }
+    .card { background: #101a30; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    input, textarea, select {
+      width: 100%; background: #070c17; color: #fff;
+      border: 1px solid rgba(255,255,255,.15); border-radius: 10px;
+      padding: 9px 12px; margin-bottom: 8px; outline: none; font-size: .9rem;
+    }
+    .btn {
+      background: #00b8d4; color: #041016; border: none;
+      border-radius: 10px; padding: 8px 13px; font-weight: 900;
+      cursor: pointer; font-size: .84rem;
+    }
+    .btn.gold { background: #ffd700; color: #161000; }
+    .btn.dark { background: #1e2b4a; color: #fff; }
+    .btn.ok { background: #00e676; color: #05180d; }
+    .btn.del { background: rgba(255,61,87,.18); color: #ff8a9b; border: 1px solid rgba(255,61,87,.35); }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .class-pill {
+      display: inline-block; background: rgba(255,215,0,.16); color: #ffd700;
+      border: 1px solid rgba(255,215,0,.4); border-radius: 999px;
+      padding: 1px 9px; font-size: .74rem; font-weight: 900; margin-right: 6px;
+    }
+    .pulse-bar {
+      background: rgba(0,240,255,.1); border: 1px solid rgba(0,240,255,.28);
+      color: #9ff7ff; border-radius: 10px; padding: 7px 12px;
+      font-size: .8rem; font-weight: 700; margin-bottom: 12px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 620px) { .grid-2 { grid-template-columns: 1fr; } }
+    .post { background: #162340; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .post.pinned { border-color: #ffd700; box-shadow: 0 0 0 1px rgba(255,215,0,.35); }
+    .post-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+    .tag { font-size: .72rem; font-weight: 900; padding: 2px 8px; border-radius: 999px; background: rgba(0,240,255,.14); color: #00f0ff; }
+    .tag.pin { background: rgba(255,215,0,.18); color: #ffd700; }
+    .tag.done { background: rgba(0,230,118,.18); color: #00e676; }
+    .tag.due { background: rgba(255,215,0,.16); color: #ffd700; }
+    .post img { width: 100%; max-height: 320px; object-fit: cover; border-radius: 10px; margin-top: 8px; }
+    .post-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+    .typing-bar { font-size: .78rem; color: #00e676; min-height: 20px; margin-bottom: 6px; font-weight: 700; }
+    .chat-box { height: 280px; overflow-y: auto; background: #070c17; border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .msg { padding: 7px 11px; border-radius: 10px; max-width: 80%; font-size: .88rem; }
+    .me { background: #005c4b; align-self: flex-start; }
+    .them { background: #1b2845; align-self: flex-end; }
+    .meta { font-size: .68rem; opacity: .78; margin-top: 2px; }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #0b1324;
+      border-top: 1px solid rgba(255,255,255,.12); padding: 8px;
+      display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; z-index: 50;
+    }
+    #loginModal { position: fixed; inset: 0; background: rgba(5,8,15,.95); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 99; }
+    .login-card { width: 100%; max-width: 400px; background: #101a30; border: 1px solid rgba(0,240,255,.3); border-radius: 16px; padding: 18px; text-align: center; }
+    .err { color: #ff8a9b; font-size: .82rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div id="loginModal">
+    <div class="login-card">
+      <div style="display:flex; justify-content:center; margin-bottom:8px;">
+        <svg width="54" height="54" viewBox="0 0 64 64" aria-label="شعار الحديثة لفصل 1/1">
+          <defs>
+            <linearGradient id="gLogo" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#00f0ff"/>
+              <stop offset="100%" stop-color="#ffd700"/>
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="56" height="56" rx="16" fill="#0b1428" stroke="url(#gLogo)" stroke-width="3"/>
+          <path d="M18 42V22l14 10 14-10v20" fill="none" stroke="url(#gLogo)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="32" cy="15" r="3.5" fill="#ffd700"/>
+        </svg>
+      </div>
+      <h2 style="color:#00f0ff; margin-bottom:4px;">الشهيد العميد محمد جمال نصاري</h2>
+      <p style="font-size:.8rem; color:#ffd700; font-weight:900; margin-bottom:4px;">الحديثة — منصة فصل 1/1</p>
+      <p style="font-size:.78rem; color:#9fb0d0; margin-bottom:12px;">بوستات، واجبات، ملاحظات مذاكرة، ودردشة لحظية لفصل 1/1</p>
+      <input id="nameInp" placeholder="اكتب اسمك في فصل 1/1..." />
+      <button class="btn" style="width:100%; margin-bottom:8px;" onclick="loginGoogle()">دخول عبر Google</button>
+      <button class="btn dark" style="width:100%;" onclick="loginDirect()">دخول مباشر لفصل 1/1</button>
+      <div id="errBox" class="err"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="card top">
+      <div class="brand">
+        <svg width="42" height="42" viewBox="0 0 64 64" aria-label="شعار الحديثة لفصل 1/1">
+          <rect x="4" y="4" width="56" height="56" rx="15" fill="#091122" stroke="#ffd700" stroke-width="3"/>
+          <path d="M18 42V22l14 10 14-10v20" fill="none" stroke="#00f0ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="32" cy="15" r="3.5" fill="#ffd700"/>
+        </svg>
+        <div>
+          <strong style="color:#ffd700;">الشهيد العميد محمد جمال نصاري</strong>
+          <span class="class-pill">فصل 1/1 • الحديثة</span>
+          <div id="userTag" style="font-size:.8rem; color:#9fb0d0;">غير مسجل</div>
+        </div>
+      </div>
+      <button class="btn dark" onclick="logout()">خروج</button>
+    </div>
+
+    <div id="pulseBar" class="pulse-bar">نبض فصل 1/1: متصل لحظياً بمنصة الحديثة</div>
+
+    <div id="feedSec">
+      <div class="card">
+        <div class="grid-2">
+          <input id="pTitle" style="margin:0;" placeholder="عنوان البوست لفصل 1/1..." />
+          <select id="pType" style="margin:0;">
+            <option value="إعلان رسمي">📢 إعلان رسمي</option>
+            <option value="تحديث">⚡ تحديث</option>
+            <option value="مناقشة">💡 مناقشة</option>
+          </select>
+        </div>
+        <textarea id="pBody" rows="2" style="margin-top:8px;" placeholder="اكتب محتوى البوست لفصل 1/1..."></textarea>
+        <input id="pImg" type="file" accept="image/*" />
+        <button class="btn gold" onclick="addPost()">نشر لفصل 1/1</button>
+      </div>
+      <div id="postsList"></div>
+    </div>
+
+    <div id="tasksSec" style="display:none;">
+      <div class="card">
+        <h3 style="color:#ffd700; margin-bottom:8px;">📚 واجبات ومهام فصل 1/1</h3>
+        <div class="grid-2">
+          <input id="tSubject" style="margin:0;" placeholder="المادة (مثلاً: رياضيات، علوم، عربي)..." />
+          <input id="tDue" style="margin:0;" placeholder="موعد التسليم (مثلاً: الأحد)..." />
+        </div>
+        <textarea id="tDesc" rows="2" style="margin-top:8px;" placeholder="تفاصيل الواجب أو المطلوب..."></textarea>
+        <button class="btn gold" onclick="addTask()">إضافة واجب لفصل 1/1</button>
+      </div>
+      <div id="tasksList"></div>
+    </div>
+
+    <div id="notesSec" style="display:none;">
+      <div class="card">
+        <h3 style="color:#00f0ff; margin-bottom:8px;">📝 بنك الملاحظات والملخصات — فصل 1/1</h3>
+        <input id="nTitle" placeholder="عنوان الملاحظة أو الدرس..." />
+        <textarea id="nBody" rows="2" placeholder="اكتب ملخص أو نقطة مهمة تشاركها مع فصل 1/1..."></textarea>
+        <button class="btn" onclick="addNote()">حفظ في ملاحظات 1/1</button>
+      </div>
+      <div id="notesList"></div>
+    </div>
+
+    <div id="chatSec" style="display:none;">
+      <div class="card">
+        <h3 style="color:#00f0ff; margin-bottom:6px;">💬 دردشة فصل 1/1 المباشرة</h3>
+        <div id="typingBar" class="typing-bar"></div>
+        <div id="chatBox" class="chat-box"></div>
+        <div style="display:flex; gap:8px;">
+          <input id="msgInp" style="margin:0; flex:1;" placeholder="اكتب رسالة لفصل 1/1..." oninput="notifyTyping()" onkeydown="if(event.key==='Enter') sendMsg()" />
+          <button class="btn" onclick="sendMsg()">إرسال</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="btn" id="b_feedSec" onclick="showSec('feedSec')">البوستات</button>
+    <button class="btn dark" id="b_tasksSec" onclick="showSec('tasksSec')">الواجبات</button>
+    <button class="btn dark" id="b_notesSec" onclick="showSec('notesSec')">الملاحظات</button>
+    <button class="btn dark" id="b_chatSec" onclick="showSec('chatSec')">الدردشة</button>
+  </div>
+
+  <script>
+    firebase.initializeApp({
+      apiKey: "AIzaSyDxmJ25G9Bne9dq4PqPpjcn08z50bagnG8",
+      authDomain: "modern-9f015.firebaseapp.com",
+      projectId: "modern-9f015",
+      storageBucket: "modern-9f015.firebasestorage.app",
+      messagingSenderId: "791661870164",
+      appId: "1:791661870164:web:d92c0df339a9bf72fe41c1"
+    });
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    const CLASS_TAG = "1/1";
+    const ROOM_ID = "class_1_1_community";
+    const uid = localStorage.getItem("nasary_uid") || ("u_" + Math.random().toString(36).slice(2, 9));
+    localStorage.setItem("nasary_uid", uid);
+    let userName = localStorage.getItem("nasary_name") || "";
+    let typingTimer = null;
+
+    function enterApp(name) {
+      userName = (name || document.getElementById("nameInp").value.trim() || "طالب 1/1");
+      localStorage.setItem("nasary_name", userName);
+      localStorage.setItem("nasary_logged", "1");
+      document.getElementById("loginModal").style.display = "none";
+      document.getElementById("userTag").textContent = "المستخدم: " + userName + " • فصل 1/1";
+      listenData();
+    }
+
+    async function loginGoogle() {
+      try {
+        const res = await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+        enterApp(document.getElementById("nameInp").value.trim() || res.user?.displayName || "طالب 1/1");
+      } catch (e) {
+        document.getElementById("errBox").textContent = (e.message || "تعذر دخول Google") + " — استخدم (دخول مباشر لفصل 1/1).";
+      }
+    }
+
+    function loginDirect() { enterApp(); }
+
+    async function logout() {
+      try { await auth.signOut(); } catch (e) {}
+      localStorage.removeItem("nasary_logged");
+      document.getElementById("loginModal").style.display = "flex";
+    }
+
+    function showSec(id) {
+      ["feedSec", "tasksSec", "notesSec", "chatSec"].forEach(s => {
+        document.getElementById(s).style.display = s === id ? "block" : "none";
+        const btn = document.getElementById("b_" + s);
+        if (btn) btn.className = s === id ? "btn" : "btn dark";
+      });
+    }
+
+    function toDataUrl(file) {
+      return new Promise(r => {
+        if (!file) return r("");
+        const fr = new FileReader();
+        fr.onload = () => r(fr.result || "");
+        fr.onerror = () => r("");
+        fr.readAsDataURL(file);
+      });
+    }
+
+    async function addPost() {
+      const title = document.getElementById("pTitle").value.trim();
+      const type = document.getElementById("pType").value;
+      const content = document.getElementById("pBody").value.trim();
+      const img = await toDataUrl(document.getElementById("pImg").files[0]);
+      if (!title && !content && !img) return;
+      await db.collection("nasary_posts").add({
+        title: title || "فصل 1/1 — الشهيد العميد محمد جمال نصاري",
+        className: CLASS_TAG,
+        type, content, img,
+        by: userName || "طالب 1/1",
+        byId: uid,
+        pinned: false,
+        ackedBy: [],
+        createdAt: Date.now()
+      });
+      document.getElementById("pTitle").value = "";
+      document.getElementById("pBody").value = "";
+      document.getElementById("pImg").value = "";
+    }
+
+    async function toggleAck(postId, currentList) {
+      const arr = Array.isArray(currentList) ? [...currentList] : [];
+      const idx = arr.indexOf(uid);
+      if (idx > -1) arr.splice(idx, 1); else arr.push(uid);
+      await db.collection("nasary_posts").doc(postId).update({ ackedBy: arr });
+    }
+
+    async function togglePin(postId, currentPin) {
+      await db.collection("nasary_posts").doc(postId).update({ pinned: !currentPin });
+    }
+
+    async function deleteDocById(col, id) {
+      await db.collection(col).doc(id).delete();
+    }
+
+    async function addTask() {
+      const subject = document.getElementById("tSubject").value.trim();
+      const due = document.getElementById("tDue").value.trim();
+      const desc = document.getElementById("tDesc").value.trim();
+      if (!subject && !desc) return;
+      await db.collection("nasary_tasks_1_1").add({
+        subject: subject || "واجب فصل 1/1",
+        due: due || "قريباً",
+        desc,
+        done: false,
+        by: userName || "طالب 1/1",
+        createdAt: Date.now()
+      });
+      document.getElementById("tSubject").value = "";
+      document.getElementById("tDue").value = "";
+      document.getElementById("tDesc").value = "";
+    }
+
+    async function toggleTaskDone(id, currentDone) {
+      await db.collection("nasary_tasks_1_1").doc(id).update({ done: !currentDone });
+    }
+
+    async function addNote() {
+      const title = document.getElementById("nTitle").value.trim();
+      const body = document.getElementById("nBody").value.trim();
+      if (!title && !body) return;
+      await db.collection("nasary_notes_1_1").add({
+        title: title || "ملاحظة فصل 1/1",
+        body,
+        by: userName || "طالب 1/1",
+        createdAt: Date.now()
+      });
+      document.getElementById("nTitle").value = "";
+      document.getElementById("nBody").value = "";
+    }
+
+    async function notifyTyping() {
+      try {
+        await db.collection("nasary_typing").doc(uid).set({ name: userName || "طالب 1/1", roomId: ROOM_ID, at: Date.now() });
+        clearTimeout(typingTimer);
+        typingTimer = setTimeout(() => {
+          db.collection("nasary_typing").doc(uid).delete().catch(() => {});
+        }, 2500);
+      } catch (e) {}
+    }
+
+    async function sendMsg() {
+      const inp = document.getElementById("msgInp");
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      try { await db.collection("nasary_typing").doc(uid).delete(); } catch (e) {}
+      await db.collection("nasary_messages").add({
+        roomId: ROOM_ID, senderId: uid,
+        senderName: userName || "طالب 1/1", text, createdAt: Date.now()
+      });
+    }
+
+    function listenData() {
+      db.collection("nasary_posts").orderBy("createdAt", "desc").limit(30).onSnapshot(snap => {
+        const list = document.getElementById("postsList");
+        const pulse = document.getElementById("pulseBar");
+        const items = [];
+        snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+        items.sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.createdAt || 0) - (a.createdAt || 0));
+
+        if (items[0]) {
+          pulse.textContent = `نبض فصل 1/1 • آخر منشور: ${items[0].title} (${items[0].type || "تحديث"})`;
+        }
+
+        list.innerHTML = "";
+        items.forEach(p => {
+          const acks = Array.isArray(p.ackedBy) ? p.ackedBy : [];
+          const iAcked = acks.includes(uid);
+          const canDelete = p.byId === uid || !p.byId;
+          list.innerHTML += `
+            <div class="post ${p.pinned ? "pinned" : ""}">
+              <div class="post-top">
+                <strong>${p.title}</strong>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  ${p.pinned ? `<span class="tag pin">📌 مثبت</span>` : ""}
+                  <span class="tag">${p.type || "تحديث"}</span>
+                </div>
+              </div>
+              <div style="font-size:.75rem; color:#ffd700;">بواسطة: ${p.by} • فصل 1/1</div>
+              <p style="margin-top:6px; font-size:.9rem; line-height:1.6;">${p.content || ""}</p>
+              ${p.img ? `<img src="${p.img}" alt="صورة البوست" />` : ""}
+              <div class="post-actions">
+                <button class="btn ${iAcked ? "ok" : "dark"}" onclick="toggleAck('${p.id}', ${JSON.stringify(acks).replace(/"/g, "&quot;")})">
+                  ✓ تأكيد الوصول (${acks.length})
+                </button>
+                <button class="btn dark" onclick="togglePin('${p.id}', ${!!p.pinned})">
+                  ${p.pinned ? "إلغاء التثبيت" : "📌 تثبيت"}
+                </button>
+                ${canDelete ? `<button class="btn del" onclick="deleteDocById('nasary_posts','${p.id}')">حذف</button>` : ""}
+              </div>
+            </div>`;
+        });
+      });
+
+      db.collection("nasary_tasks_1_1").orderBy("createdAt", "desc").limit(30).onSnapshot(snap => {
+        const list = document.getElementById("tasksList");
+        list.innerHTML = "";
+        snap.forEach(d => {
+          const t = d.data();
+          list.innerHTML += `
+            <div class="post">
+              <div class="post-top">
+                <strong>${t.subject}</strong>
+                <span class="tag ${t.done ? "done" : "due"}">${t.done ? "✔ تم الإنجاز" : "⏳ التسليم: " + (t.due || "قريباً")}</span>
+              </div>
+              <div style="font-size:.75rem; color:#9fb0d0;">أضافه: ${t.by} • فصل 1/1</div>
+              <p style="margin-top:6px; font-size:.9rem;">${t.desc || ""}</p>
+              <div class="post-actions">
+                <button class="btn ${t.done ? "dark" : "ok"}" onclick="toggleTaskDone('${d.id}', ${!!t.done})">
+                  ${t.done ? "إعادة لجارٍ التنفيذ" : "تحديد كمنجز"}
+                </button>
+                <button class="btn del" onclick="deleteDocById('nasary_tasks_1_1','${d.id}')">حذف</button>
+              </div>
+            </div>`;
+        });
+      });
+
+      db.collection("nasary_notes_1_1").orderBy("createdAt", "desc").limit(30).onSnapshot(snap => {
+        const list = document.getElementById("notesList");
+        list.innerHTML = "";
+        snap.forEach(d => {
+          const n = d.data();
+          list.innerHTML += `
+            <div class="post">
+              <div class="post-top">
+                <strong>${n.title}</strong>
+                <span class="tag">ملاحظة 1/1</span>
+              </div>
+              <div style="font-size:.75rem; color:#ffd700;">بواسطة: ${n.by}</div>
+              <p style="margin-top:6px; font-size:.9rem; line-height:1.6;">${n.body || ""}</p>
+              <div class="post-actions">
+                <button class="btn del" onclick="deleteDocById('nasary_notes_1_1','${d.id}')">حذف</button>
+              </div>
+            </div>`;
+        });
+      });
+
+      db.collection("nasary_typing").onSnapshot(snap => {
+        const now = Date.now();
+        const names = [];
+        snap.forEach(d => {
+          const t = d.data();
+          if (d.id !== uid && t.roomId === ROOM_ID && t.name && now - (t.at || 0) < 4000) names.push(t.name);
+        });
+        document.getElementById("typingBar").textContent = names.length ? `${names.join("، ")} من فصل 1/1 يكتب الآن...` : "";
+      });
+
+      db.collection("nasary_messages").where("roomId", "==", ROOM_ID).limit(60).onSnapshot(snap => {
+        const box = document.getElementById("chatBox");
+        const msgs = [];
+        snap.forEach(d => msgs.push(d.data()));
+        msgs.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        box.innerHTML = "";
+        msgs.forEach(m => {
+          const isMe = m.senderId === uid;
+          const tm = m.createdAt ? new Date(m.createdAt).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) : "";
+          box.innerHTML += `
+            <div class="msg ${isMe ? "me" : "them"}">
+              <div style="font-size:.72rem; font-weight:900; color:#00f0ff;">${isMe ? "أنت" : (m.senderName || "طالب 1/1")}</div>
+              <div>${m.text}</div>
+              <div class="meta">${tm}${isMe ? " • ✓✓ تم الإرسال" : ""}</div>
+            </div>`;
+        });
+        box.scrollTop = box.scrollHeight;
+      });
+    }
+
+    if (localStorage.getItem("nasary_logged") === "1") {
+      enterApp(userName || "طالب 1/1");
+    }
+  </script>
+</body>
+</html>
